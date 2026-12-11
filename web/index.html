@@ -206,13 +206,14 @@ nav.bot{display:none}
 .gtabs button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-weight:600}
 .gtabs button.on{background:var(--acc);color:#1b1500;border-color:var(--acc)}
 .gbox label{display:block;font-size:13.5px;color:var(--mute);margin:10px 0 4px}
-.gbox input[type=text],.gbox input[type=password]{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.gbox input[type=text],.gbox input[type=password],.gbox input[type=email]{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
 .gbox .chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--mute);margin-top:12px}
 .gbox .chk input{width:20px;height:20px;flex:none;margin-top:1px}
 .gbox .go{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:var(--acc);color:#1b1500;font:700 16px Barlow,sans-serif;cursor:pointer}
 .gbox .go:disabled{opacity:.6}
 .gmsg{min-height:20px;margin-top:10px;font-size:14px;color:var(--loss)}
 .gmsg.ok{color:var(--win)}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--acc);font:600 14px Barlow,sans-serif;cursor:pointer;text-decoration:underline;min-height:36px}
 .upill{display:flex;align-items:center;gap:6px}
 .upill b{font-size:13px;color:var(--mute);font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adm .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
@@ -267,13 +268,21 @@ nav.bot{display:none}
 
 <nav class="bot" id="bot"></nav>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="gbox">
- <h2 id="gTitle">Football Prediction 2026</h2><p>Sign in to see today's predictions, safest bets and accas.</p>
- <div class="gtabs"><button type="button" id="gIn" class="on">Sign in</button><button type="button" id="gUp">Create account</button></div>
- <form id="gForm" autocomplete="on">
-  <label for="gUser">Username</label><input type="text" id="gUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
-  <label for="gPass">Password</label><input type="password" id="gPass" autocomplete="current-password" minlength="8" required>
-  <div id="gUpOnly" hidden><label for="gPass2">Confirm password</label><input type="password" id="gPass2" autocomplete="new-password" minlength="8">
-   <div class="chk"><input type="checkbox" id="gAgree"><label for="gAgree" style="margin:0">I am 18 or older. I agree that this app records my username, sign-in times, device type and approximate city, to run the service and count users.</label></div></div>
+ <h2 id="gTitle">Football Prediction 2026</h2><p id="gSub">Sign in to see today's predictions, safest bets and accas.</p>
+ <div class="gtabs" id="gTabs"><button type="button" id="gIn" class="on">Sign in</button><button type="button" id="gUp">Create account</button></div>
+ <form id="gForm" autocomplete="on" novalidate>
+  <div id="fUser" hidden><label for="gUser">Username</label><input type="text" id="gUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></div>
+  <div id="fEmail"><label for="gEmail">Email</label><input type="email" id="gEmail" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120"></div>
+  <div id="fCode" hidden><label for="gCode">6-digit code from your email</label><input type="text" id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div>
+  <div id="fPass"><label for="gPass" id="gPassL">Password</label><input type="password" id="gPass" autocomplete="current-password" minlength="8"></div>
+  <div id="fPass2" hidden><label for="gPass2">Confirm password</label><input type="password" id="gPass2" autocomplete="new-password" minlength="8"></div>
+  <div id="fAgree" hidden><div class="chk"><input type="checkbox" id="gAgree"><label for="gAgree" style="margin:0">I am 18 or older. I agree that this app stores my username and email, and records my sign-in times, device type and approximate city, to run the service and count users.</label></div></div>
+  <button class="go" id="gGo" type="submit">Sign in</button>
+  <div class="gmsg" id="gMsg" role="status"></div>
+ </form>
+ <p style="margin:12px 0 0;font-size:14px"><button type="button" class="linkbtn" id="gForgot">Forgot password?</button><button type="button" class="linkbtn" id="gBack" hidden>Back to sign in</button></p>
+ <p style="margin:10px 0 0;font-size:12.5px" id="gHint">Usernames: 3–20 lowercase letters, numbers or _. Passwords: at least 8 characters.</p>
+</div></div>
   <button class="go" id="gGo" type="submit">Sign in</button>
   <div class="gmsg" id="gMsg" role="status"></div>
  </form>
@@ -836,7 +845,6 @@ $('#dlgOk').onclick=()=>{const src=$('#src').value,key=$('#key').value.trim();if
 // Fill in from Supabase: Project Settings -> API. Both values are public by design; the database rules protect the data.
 const SB_URL='', SB_KEY='';
 const AUTH_ON=!!(SB_URL&&SB_KEY);
-const EMAIL_DOMAIN='users.footballprediction2026.app';
 const auth={s:store.get('sess',null),me:null};
 const sbH=tok=>({apikey:SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB_KEY)});
 async function sbFetch(path,opt={},retry=true){
@@ -861,8 +869,41 @@ async function logEvent(kind){const p=platformInfo(),g=await geo();
  const r=await rpc('log_event',{p_kind:kind,p_platform:p.platform,p_device:p.device,p_browser:p.browser,p_city:g.city,p_region:g.region,p_country:g.country});
  if(kind==='open')store.set('lastOpen',Date.now());return r}
 async function loadMe(){const j=await sbFetch('/auth/v1/user');const pr=await sbFetch('/rest/v1/profiles?select=id,username,role,blocked&id=eq.'+encodeURIComponent(j.id));auth.me=pr&&pr[0]||null;return auth.me}
-function gateMode(up){state.gUp=up;$('#gIn').classList.toggle('on',!up);$('#gUp').classList.toggle('on',up);$('#gUpOnly').hidden=!up;$('#gGo').textContent=up?'Create account':'Sign in';$('#gPass').autocomplete=up?'new-password':'current-password';$('#gMsg').textContent=''}
-function showGate(msg){$('#gate').classList.add('on');$('#gMsg').className='gmsg';$('#gMsg').textContent=msg||'';setTimeout(()=>$('#gUser').focus(),50)}
+function gateMode(m){state.gMode=m;const up=m==='up',r1=m==='reset1',r2=m==='reset2',rs=r1||r2;
+ $('#gTabs').hidden=rs;$('#gIn').classList.toggle('on',m==='in');$('#gUp').classList.toggle('on',up);
+ $('#fUser').hidden=!up;$('#fEmail').hidden=r2;$('#fCode').hidden=!r2;$('#fPass').hidden=r1;$('#fPass2').hidden=!(up||r2);$('#fAgree').hidden=!up;
+ $('#gPassL').textContent=r2?'New password':'Password';$('#gPass').autocomplete=(up||r2)?'new-password':'current-password';
+ $('#gGo').textContent={in:'Sign in',up:'Create account',reset1:'Send me a code',reset2:'Set new password'}[m];
+ $('#gSub').textContent=r1?'Enter the email you signed up with. We will email you a 6-digit code.':r2?'Check your email for the code, then choose a new password.':"Sign in to see today's predictions, safest bets and accas.";
+ $('#gForgot').hidden=m!=='in';$('#gBack').hidden=!rs;$('#gHint').hidden=rs;$('#gMsg').textContent='';$('#gMsg').className='gmsg'}
+const goodEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+async function authPost(path,body){const r=await fetch(SB_URL+path,{method:'POST',headers:sbH(),body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+ if(!r.ok){const m=(j.msg||j.error_description||j.message||j.error||'');const l=m.toLowerCase();
+  throw new Error(l.includes('already registered')||l.includes('already been registered')?'An account with that email already exists. Sign in instead, or use Forgot password.':l.includes('invalid login')?'Wrong email or password.':l.includes('expired')||l.includes('invalid')&&l.includes('otp')||l.includes('token')?'That code is wrong or has expired. Ask for a new one.':l.includes('rate limit')||r.status===429?'Too many attempts. Wait a few minutes and try again.':l.includes('database error')?'That username is taken. Pick another one.':(m||'Could not reach the login server.'))}
+ return j}
+async function submitGate(e){e.preventDefault();const m=state.gMode||'in',msg=$('#gMsg');msg.className='gmsg';
+ const email=$('#gEmail').value.trim().toLowerCase(),pw=$('#gPass').value,u=$('#gUser').value.trim().toLowerCase();
+ const fail=t=>{msg.className='gmsg';msg.textContent=t};
+ if(m!=='reset2'&&!goodEmail(email))return fail('Enter a valid email address.');
+ if(m==='up'&&!/^[a-z0-9_]{3,20}$/.test(u))return fail('Username must be 3–20 lowercase letters, numbers or _.');
+ if(m!=='reset1'&&pw.length<8)return fail('Password must be at least 8 characters.');
+ if((m==='up'||m==='reset2')&&pw!==$('#gPass2').value)return fail('The two passwords do not match.');
+ if(m==='up'&&!$('#gAgree').checked)return fail('Please tick the box to agree before creating an account.');
+ if(m==='reset2'&&!/^\d{6,8}$/.test($('#gCode').value.trim()))return fail('Enter the code from your email.');
+ const go=$('#gGo');go.disabled=true;msg.className='gmsg ok';msg.textContent={in:'Signing in…',up:'Creating your account…',reset1:'Sending your code…',reset2:'Saving your new password…'}[m];
+ try{
+  if(m==='reset1'){await authPost('/auth/v1/recover',{email});state.resetEmail=email;gateMode('reset2');$('#gMsg').className='gmsg ok';$('#gMsg').textContent='If that email has an account, a code is on its way. Check spam too.';return}
+  let j,kind='login';
+  if(m==='up'){if(await authPost('/rest/v1/rpc/username_taken',{p_username:u}))throw new Error('That username is taken. Pick another one.');
+   j=await authPost('/auth/v1/signup',{email,password:pw,data:{username:u}});kind='signup';
+   if(!j.access_token)throw new Error('Account created. Check your email to confirm it, then sign in.')}
+  else if(m==='in')j=await authPost('/auth/v1/token?grant_type=password',{email,password:pw});
+  else{const v=await authPost('/auth/v1/verify',{type:'recovery',email:state.resetEmail,token:$('#gCode').value.trim()});sbSave(v);
+   await sbFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pw})});j=v}
+  sbSave(j);await afterAuth(kind);$('#gPass').value='';$('#gPass2').value='';$('#gCode').value='';
+  if(!state.loaded)startApp();else renderAll()}
+ catch(err){fail(err.message)}finally{go.disabled=false}}
+function showGate(msg){$('#gate').classList.add('on');$('#gMsg').className='gmsg';$('#gMsg').textContent=msg||'';setTimeout(()=>$('#gEmail').focus(),50)}
 async function afterAuth(kind){
  const me=await loadMe();if(!me)throw new Error('Your profile was not found. Try again in a moment.');
  if(me.blocked){await signOut(true);throw new Error('This account has been blocked by the app owner.')}
@@ -870,45 +911,31 @@ async function afterAuth(kind){
  $('#gate').classList.remove('on');$('#upill').hidden=false;$('#uname').textContent=me.username;
  if(me.role==='founder'&&!TABS.some(t=>t[0]==='admin')){TABS.push(['admin','Admin']);ICONS.admin='<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16c.8-1.6 2.3-2.5 4-2.5s3.2.9 4 2.5"/>'}}
 async function signOut(silent){try{if(auth.s)await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:sbH(auth.s.access_token)})}catch(e){}
- auth.s=null;auth.me=null;store.set('sess',null);$('#upill').hidden=true;const i=TABS.findIndex(t=>t[0]==='admin');if(i>=0)TABS.splice(i,1);if(state.tab==='admin')state.tab='today';if(!silent){renderTabs();showGate('You have signed out.')}}
-async function submitGate(e){e.preventDefault();const up=!!state.gUp,u=$('#gUser').value.trim().toLowerCase(),pw=$('#gPass').value,msg=$('#gMsg');msg.className='gmsg';
- if(!/^[a-z0-9_]{3,20}$/.test(u)){msg.textContent='Username must be 3–20 lowercase letters, numbers or _.';return}
- if(pw.length<8){msg.textContent='Password must be at least 8 characters.';return}
- if(up&&pw!==$('#gPass2').value){msg.textContent='The two passwords do not match.';return}
- if(up&&!$('#gAgree').checked){msg.textContent='Please tick the box to agree before creating an account.';return}
- const go=$('#gGo');go.disabled=true;msg.textContent=up?'Creating your account…':'Signing in…';msg.className='gmsg ok';
- try{const email=u+'@'+EMAIL_DOMAIN;
-  const r=await fetch(SB_URL+(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:sbH(),body:JSON.stringify(up?{email,password:pw,data:{username:u}}:{email,password:pw})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok){const m=(j.msg||j.error_description||j.message||'').toLowerCase();throw new Error(m.includes('already')?'That username is taken. Pick another one.':m.includes('invalid login')?'Wrong username or password.':(j.msg||j.error_description||j.message||'Could not reach the login server.'))}
-  if(!j.access_token)throw new Error('Account created, but sign-in is not switched on yet. Ask the app owner.');
-  sbSave(j);await afterAuth(up?'signup':'login');$('#gPass').value='';$('#gPass2').value='';
-  if(!state.loaded)startApp();else renderAll()}
- catch(err){msg.className='gmsg';msg.textContent=err.message}finally{go.disabled=false}}
+ auth.s=null;auth.me=null;store.set('sess',null);$('#upill').hidden=true;const i=TABS.findIndex(t=>t[0]==='admin');if(i>=0)TABS.splice(i,1);if(state.tab==='admin')state.tab='today';gateMode('in');if(!silent){renderTabs();showGate('You have signed out.')}}
 let adminCache=null;
 async function adminView(v){v.innerHTML='<div class="empty">Loading users…</div>';
- try{const [o,users,logs]=await Promise.all([rpc('admin_overview'),sbFetch('/rest/v1/profiles?select=id,username,role,blocked,created_at,last_seen,last_platform,last_device,last_city&order=last_seen.desc.nullslast&limit=500'),sbFetch('/rest/v1/logins?select=username,kind,platform,device,browser,city,region,country,at&order=at.desc&limit=200')]);
+ try{const [o,users,logs]=await Promise.all([rpc('admin_overview'),sbFetch('/rest/v1/profiles?select=id,username,email,role,blocked,created_at,last_seen,last_platform,last_device,last_city&order=last_seen.desc.nullslast&limit=500'),sbFetch('/rest/v1/logins?select=username,kind,platform,device,browser,city,region,country,at&order=at.desc&limit=200')]);
   adminCache={o,users,logs};
   const d=x=>x?new Date(x).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
   const k=(val,l)=>`<div class="kpi"><div class="v">${esc(String(val??0))}</div><div class="l">${l}</div></div>`;
   const kindL={signup:'Created account',login:'Signed in',open:'Opened app'};
   v.innerHTML=`<div class="adm"><div class="kpis">${k(o.total_users,'Total users')}${k(o.active_today,'Active today')}${k(o.active_7d,'Active last 7 days')}${k(o.app_users,'Have used the app (APK)')}${k(o.web_users,'Have used the website')}${k(o.signups_7d,'New sign-ups, 7 days')}${k(o.opens_today,'Visits today')}${k(o.blocked,'Blocked')}</div>
-  <h3>Users (${users.length})</h3><div class="tw"><table><thead><tr><th>Username</th><th>Last seen</th><th>Using</th><th>Device</th><th>City</th><th>Joined</th><th></th></tr></thead><tbody>
-  ${users.map(u=>`<tr><td><b>${esc(u.username)}</b>${u.role==='founder'?' (founder)':''}</td><td>${d(u.last_seen)}</td><td>${u.last_platform==='app'?'App':u.last_platform==='web'?'Website':'–'}</td><td>${esc(u.last_device||'–')}</td><td>${esc(u.last_city||'–')}</td><td>${d(u.created_at)}</td><td>${u.role==='founder'?'':`<button class="blk ${u.blocked?'on':''}" data-blk="${esc(u.id)}" data-v="${u.blocked?0:1}">${u.blocked?'Unblock':'Block'}</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Users (${users.length})</h3><div class="tw"><table><thead><tr><th>Username</th><th>Email</th><th>Last seen</th><th>Using</th><th>Device</th><th>City</th><th>Joined</th><th></th></tr></thead><tbody>
+  ${users.map(u=>`<tr><td><b>${esc(u.username)}</b>${u.role==='founder'?' (founder)':''}</td><td>${esc(u.email||'–')}</td><td>${d(u.last_seen)}</td><td>${u.last_platform==='app'?'App':u.last_platform==='web'?'Website':'–'}</td><td>${esc(u.last_device||'–')}</td><td>${esc(u.last_city||'–')}</td><td>${d(u.created_at)}</td><td>${u.role==='founder'?'':`<button class="blk ${u.blocked?'on':''}" data-blk="${esc(u.id)}" data-v="${u.blocked?0:1}">${u.blocked?'Unblock':'Block'}</button>`}</td></tr>`).join('')}</tbody></table></div>
   <h3>Recent activity (last ${logs.length})</h3><div class="tw"><table><thead><tr><th>When</th><th>Username</th><th>What</th><th>Using</th><th>Device</th><th>Browser</th><th>Location</th></tr></thead><tbody>
   ${logs.map(l=>`<tr><td>${d(l.at)}</td><td>${esc(l.username)}</td><td>${kindL[l.kind]||esc(l.kind)}</td><td>${l.platform==='app'?'App':'Website'}</td><td>${esc(l.device||'–')}</td><td>${esc(l.browser||'–')}</td><td>${esc([l.city,l.region,l.country].filter(Boolean).join(', ')||'–')}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">Times are in your device's time zone. Location is approximate and comes from the internet connection. Passwords are stored scrambled by Supabase and are never visible here.</p></div>`}
+  <p class="note">Times are in your device's time zone. Location is approximate and comes from the internet connection. Passwords are stored scrambled by Supabase and are never visible here. Users reset a forgotten password themselves with a code sent to their email.</p></div>`}
  catch(e){v.innerHTML=`<div class="empty">Could not load the admin data: ${esc(e.message)}</div>`}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-blk]');if(!b)return;b.disabled=true;try{await rpc('admin_set_blocked',{p_user:b.dataset.blk,p_blocked:b.dataset.v==='1'});adminView($('#view'))}catch(err){b.disabled=false;b.textContent=err.message}});
 async function authStart(){
  if(!AUTH_ON){startApp();return}
- $('#gIn').onclick=()=>gateMode(false);$('#gUp').onclick=()=>gateMode(true);$('#gForm').onsubmit=submitGate;$('#outBtn').onclick=()=>signOut(false);
+ $('#gIn').onclick=()=>gateMode('in');$('#gUp').onclick=()=>gateMode('up');$('#gForgot').onclick=()=>{gateMode('reset1');$('#gEmail').focus()};$('#gBack').onclick=()=>gateMode('in');$('#gForm').onsubmit=submitGate;$('#outBtn').onclick=()=>signOut(false);
  if(auth.s){try{if(auth.s.exp<Date.now()+60e3&&!(await sbRefresh()))throw new Error('expired');
    const open=Date.now()-store.get('lastOpen',0)>30*60e3;await afterAuth(open?'open':null);startApp();return}
   catch(err){if(/blocked/.test(err.message)){showGate(err.message);return}
    if(auth.s&&/Failed to fetch|NetworkError|Load failed/i.test(err.message)){startApp();return} // offline: let a signed-in user keep using the app
    auth.s=null;store.set('sess',null)}}
- gateMode(false);showGate()}
+ gateMode('in');showGate()}
 function startApp(){if(state.loaded)return;state.loaded=true;load()}
 state.mkt=store.get('mkt','1x2');state.accN=store.get('accN',10);state.accMode=store.get('accMode','win');state.accComp='ALL';$('#mkt').value=state.mkt;state.tab=store.get('tab','today');if(state.tab==='admin')state.tab='today';
 authStart();

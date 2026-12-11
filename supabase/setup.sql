@@ -4,6 +4,7 @@
 create table if not exists public.profiles (
   id            uuid primary key references auth.users(id) on delete cascade,
   username      text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
+  email         text,
   role          text not null default 'user' check (role in ('user','founder')),
   blocked       boolean not null default false,
   created_at    timestamptz not null default now(),
@@ -48,13 +49,21 @@ create policy logins_read on public.logins for select using (user_id = auth.uid(
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, username)
-  values (new.id, lower(coalesce(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1))));
+  insert into public.profiles (id, username, email)
+  values (new.id, lower(coalesce(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1))), lower(new.email));
   return new;
 end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Lets the sign-up screen say "that username is taken" before the account is created.
+create or replace function public.username_taken(p_username text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where username = lower(p_username));
+$$;
+revoke all on function public.username_taken(text) from public;
+grant execute on function public.username_taken(text) to anon, authenticated;
 
 -- Records a sign-up, sign-in or app open for the signed-in user. Returns 'ok' or 'blocked'.
 create or replace function public.log_event(p_kind text, p_platform text, p_device text, p_browser text,
