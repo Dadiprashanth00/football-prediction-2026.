@@ -7,6 +7,7 @@ create table if not exists public.profiles (
   email         text,
   role          text not null default 'user' check (role in ('user','founder')),
   blocked       boolean not null default false,
+  premium_until timestamptz,
   created_at    timestamptz not null default now(),
   last_seen     timestamptz,
   last_platform text,
@@ -96,7 +97,8 @@ begin
     'app_users',    (select count(distinct user_id) from public.logins where platform = 'app'),
     'web_users',    (select count(distinct user_id) from public.logins where platform = 'web'),
     'opens_today',  (select count(*) from public.logins where at > date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata'),
-    'blocked',      (select count(*) from public.profiles where blocked)
+    'blocked',      (select count(*) from public.profiles where blocked),
+    'premium_users',(select count(*) from public.profiles where premium_until > now())
   );
 end $$;
 
@@ -107,6 +109,16 @@ begin
   if p_user = auth.uid() then raise exception 'you cannot block yourself'; end if;
   update public.profiles set blocked = p_blocked where id = p_user;
 end $$;
+
+-- Founder gives or removes Premium (p_until = null removes it).
+create or replace function public.admin_set_premium(p_user uuid, p_until timestamptz) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_founder() then raise exception 'founder only'; end if;
+  update public.profiles set premium_until = p_until where id = p_user;
+end $$;
+revoke all on function public.admin_set_premium(uuid,timestamptz) from public, anon;
+grant execute on function public.admin_set_premium(uuid,timestamptz) to authenticated;
 
 revoke all on function public.log_event(text,text,text,text,text,text,text) from public, anon;
 revoke all on function public.admin_overview() from public, anon;

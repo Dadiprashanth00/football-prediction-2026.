@@ -213,6 +213,11 @@ nav.bot{display:none}
 .gbox .go:disabled{opacity:.6}
 .gmsg{min-height:20px;margin-top:10px;font-size:14px;color:var(--loss)}
 .gmsg.ok{color:var(--win)}
+.lockbox{background:var(--card);border:1px dashed #6b5a1a;border-radius:14px;padding:16px;margin:0 0 16px}
+.lockbox h4{margin:0 0 6px;color:var(--acc)}.lockbox p{margin:0 0 6px}
+.prolock{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13.5px;padding:6px 0}
+.prolock b{color:var(--acc);font-weight:700}
+.tab .pro{background:#3a300c;color:var(--acc)}
 .linkbtn{background:none;border:0;padding:6px 0;color:var(--acc);font:600 14px Barlow,sans-serif;cursor:pointer;text-decoration:underline;min-height:36px}
 .upill{display:flex;align-items:center;gap:6px}
 .upill b{font-size:13px;color:var(--mute);font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -637,7 +642,7 @@ function renderRail(){
 const TABS=[['today','Today'],['live','Live'],['up','Upcoming'],['safe','Safest bets'],['acca','Accas'],['res','Results'],['table','Standings'],['acc','Accuracy']];
 const ICONS={safe:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',today:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',live:'<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',up:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/>',res:'<path d="M5 12l4 4 10-10"/>',acca:'<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>',table:'<path d="M4 5h16M4 10h16M4 15h16M4 20h16"/>',acc:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
 function renderTabs(){const live=state.matches.filter(m=>inComp(m)&&m.status==='LIVE').length;const td=state.matches.filter(m=>inComp(m)&&ymd(m.utc)===today()).length;
- const c={today:td,live};$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${k==='live'?'lvt':''} ${state.tab===k?'on':''}" data-t="${k}" role="tab" aria-selected="${state.tab===k}">${l}${c[k]?`<span class="c">${c[k]}</span>`:''}</button>`).join('');
+ const c={today:td,live};$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${k==='live'?'lvt':''} ${state.tab===k?'on':''}" data-t="${k}" role="tab" aria-selected="${state.tab===k}">${l}${c[k]?`<span class="c">${c[k]}</span>`:''}${PREMIUM_TABS.includes(k)&&!isPremium()?'<span class="c pro">Premium</span>':''}</button>`).join('');
  $('#bot').innerHTML=TABS.map(([k,l])=>`<button class="${state.tab===k?'on':''}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS[k]}</svg>${k==='safe'?'Safest':l}${k==='live'&&live?` (${live})`:''}</button>`).join('');
  $('#filters').style.display=['table','acc','acca','safe','admin'].includes(state.tab)?'none':'flex'}
 function renderHero(){
@@ -653,6 +658,7 @@ function card(m){
  const tm=(n,cr,g,w,l)=>`<div class="tm ${w?'w':''} ${l?'l':''}">${badge(n,'badge',cr)}<b>${esc(n)}</b>${has?`<span class="sc">${g}</span>`:''}</div>`;
  const w=x=>Math.max(x*100,9).toFixed(1);
  let hit='';if(fin&&m._hit){const k=state.mkt;hit=`<span class="tag ${m._hit[k]?'ok':'no'}">${m._hit[k]?'✓ Correct':'✗ Missed'}</span>`}
+  if(!isPremium())return `<div class="match" data-m="${esc(m.id)}" data-live="${lv?1:0}" tabindex="0" role="button" aria-label="${esc(m.home)} vs ${esc(m.away)}">${time}<div class="teams">${tm(m.home,m.hc,m.hg,hw,aw)}${tm(m.away,m.ac,m.ag,aw,hw)}</div><div class="pr"><div class="prolock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Prediction and confidence: <b>Premium</b></div></div></div>`;
   return `<div class="match" data-m="${esc(m.id)}" data-live="${lv?1:0}" tabindex="0" role="button" aria-label="${esc(m.home)} vs ${esc(m.away)}">${time}<div class="teams">${tm(m.home,m.hc,m.hg,hw,aw)}${tm(m.away,m.ac,m.ag,aw,hw)}</div>
  <div class="pr"><div class="bar" title="Home / Draw / Away probability"><div class="h" style="width:${w(P.p1)}%">1 ${Math.round(P.p1*100)}</div><div class="x" style="width:${w(P.px)}%">X ${Math.round(P.px*100)}</div><div class="a" style="width:${w(P.p2)}%">2 ${Math.round(P.p2*100)}</div></div>
  <div class="tags"><span class="tag"><b>${esc(sel[0]==='1'||sel[0]==='X'||sel[0]==='2'?lbl1x2[sel[0]]:sel[0])}</b> ${pct(sel[1])} · <span class="conf-${conf(sel[1],P.n)}">${conf(sel[1],P.n)}</span></span>${state.mkt!=='safe'&&m.status==='NS'?`<span class="tag safe" title="Safest bet for this match">Safest: <b>${esc(sf.label)}</b> ${pct(sf.score)}</span>`:''}<span class="tag">xG ${P.lh.toFixed(2)}–${P.la.toFixed(2)}</span>${hit}</div></div></div>`}
@@ -669,6 +675,7 @@ function renderView(){
   const total=list().filter(m=>m.status==='NS'&&m.utc>=now).length;v.innerHTML=groupRender(ms.slice(0,400))+(!state.date&&total>ms.length?`<div class="more"><button class="btn" data-more="up">Show next 7 days (${total-ms.length} more fixtures this season)</button></div>`:'')}
  else if(t==='res'){const lim=addDays(td,-state.days.res);ms=ms.filter(m=>m.status==='FT'&&(state.date||ymd(m.utc)>=lim)).reverse();const total=list().filter(m=>m.status==='FT').length;
   v.innerHTML=groupRender(ms.slice(0,400),{empty:'No completed matches in this range.'})+(!state.date&&total>ms.length?`<div class="more"><button class="btn" data-more="res">Show 7 more days</button></div>`:'')}
+ else if(PREMIUM_TABS.includes(t)&&!isPremium())v.innerHTML=lockBox({safe:'Safest bets',acca:'Accas',acc:'Prediction accuracy'}[t]);
  else if(t==='table')v.innerHTML=standings();
  else if(t==='acc')v.innerHTML=accuracy();
  else if(t==='acca')v.innerHTML=accas();
@@ -786,6 +793,9 @@ async function openMatch(id){
  <h4 style="margin-top:18px">Head-to-head</h4>
  <div class="panel scroll">${h2h.length?`<table><tbody>${h2h.map(x=>`<tr><td>${new Date(x.utc).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})}</td><td style="text-align:left">${esc(x.home)} <b>${x.hg}–${x.ag}</b> ${esc(x.away)}</td><td>${esc(CMAP[x.comp]?.short||'')}</td></tr>`).join('')}</tbody></table><p class="note">${(()=>{let w=0,d=0,l=0,g=0;h2h.forEach(x=>{const s=x.home===m.home?x.hg-x.ag:x.ag-x.hg;s>0?w++:s<0?l++:d++;g+=x.hg+x.ag});return `${esc(m.home)} ${w}W ${d}D ${l}L · ${(g/h2h.length).toFixed(1)} goals per meeting`})()}</p>`:`<p class="note" style="margin:0">No earlier meeting in the loaded data.${state.cfg.src==='demo'?' Demo mode only knows this season.':''}</p>`}</div>
  </div><div class="disc">These are statistical probabilities, not guarantees. A ${pct(Math.max(P.p1,P.px,P.p2))} favourite still fails to win ${pct(1-Math.max(P.p1,P.px,P.p2))} of the time. Confidence: High ≥ 70%, Medium 55–70%, Low below 55%, lowered when a team has fewer than three matches of data.</div>`;
+ if(!isPremium()){const xg=sh.querySelector('.xg');if(xg)xg.innerHTML='<span>Predicted score, expected goals and model pick: <b>Premium</b></span>';
+  const sec=sh.querySelector('.sec');if(sec){const kids=[...sec.children];const stop=kids.findIndex(el=>el.tagName==='H4'&&/Recent form/.test(el.textContent));kids.slice(0,stop<0?kids.length:stop).forEach(el=>el.remove());sec.insertAdjacentHTML('afterbegin',lockBox('Prediction and match analysis'))}
+  const dc=sh.querySelector('.disc');if(dc)dc.remove()}
  $('#shX').onclick=closeSheet;sh.scrollTop=0};
  draw();sh.classList.add('on');state.open=m.id;
  const pull=async(force)=>{if(state.open!==m.id||!m.id.startsWith('es')||m.status==='NS')return;try{const S=await fetchSummary(m,force);if(S&&state.open===m.id){m._S=S;const box=$('#lvsec');if(box)box.innerHTML=liveSection(m,predFor(m),S)}}catch(e){const box=$('#lvsec');if(box&&!m._S)box.innerHTML='<div class="lv"><p class="note">Live statistics are not available for this match right now.</p></div>'}};
@@ -845,8 +855,12 @@ $('#dlgOk').onclick=()=>{const src=$('#src').value,key=$('#key').value.trim();if
 // Fill in from Supabase: Project Settings -> API. Both values are public by design; the database rules protect the data.
 const SB_URL='', SB_KEY='';
 const AUTH_ON=!!(SB_URL&&SB_KEY);
+const PREMIUM_TABS=['safe','acca','acc'];
+const SEASON_END='2027-06-30T23:59:59+05:30';
 const auth={s:store.get('sess',null),me:null};
 const sbH=tok=>({apikey:SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB_KEY)});
+function isPremium(){if(!AUTH_ON)return true;const me=auth.me;if(!me)return false;if(me.role==='founder')return true;return !!(me.premium_until&&Date.parse(me.premium_until)>Date.now())}
+function lockBox(title){return `<div class="lockbox"><h4>${title} · Premium</h4><p>Football predictions, confidence scores, safest bets, accas and detailed match analysis are part of Premium. Fixtures, live scores, team form and results stay free.</p><p class="note" style="margin:0">Online payment is coming soon. Until then, ask the app owner to unlock Premium for your account.</p></div>`}
 async function sbFetch(path,opt={},retry=true){
  const r=await fetch(SB_URL+path,{...opt,headers:{...sbH(auth.s&&auth.s.access_token),...(opt.headers||{})}});
  if(r.status===401&&retry&&auth.s&&auth.s.refresh_token&&await sbRefresh())return sbFetch(path,opt,false);
@@ -868,7 +882,7 @@ async function geo(){const ck=store.get('geo',null);if(ck&&Date.now()-ck.t<6*360
 async function logEvent(kind){const p=platformInfo(),g=await geo();
  const r=await rpc('log_event',{p_kind:kind,p_platform:p.platform,p_device:p.device,p_browser:p.browser,p_city:g.city,p_region:g.region,p_country:g.country});
  if(kind==='open')store.set('lastOpen',Date.now());return r}
-async function loadMe(){const j=await sbFetch('/auth/v1/user');const pr=await sbFetch('/rest/v1/profiles?select=id,username,role,blocked&id=eq.'+encodeURIComponent(j.id));auth.me=pr&&pr[0]||null;return auth.me}
+async function loadMe(){const j=await sbFetch('/auth/v1/user');const pr=await sbFetch('/rest/v1/profiles?select=id,username,role,blocked,premium_until&id=eq.'+encodeURIComponent(j.id));auth.me=pr&&pr[0]||null;return auth.me}
 function gateMode(m){state.gMode=m;const up=m==='up',r1=m==='reset1',r2=m==='reset2',rs=r1||r2;
  $('#gTabs').hidden=rs;$('#gIn').classList.toggle('on',m==='in');$('#gUp').classList.toggle('on',up);
  $('#fUser').hidden=!up;$('#fEmail').hidden=r2;$('#fCode').hidden=!r2;$('#fPass').hidden=r1;$('#fPass2').hidden=!(up||r2);$('#fAgree').hidden=!up;
@@ -913,20 +927,22 @@ async function afterAuth(kind){
 async function signOut(silent){try{if(auth.s)await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:sbH(auth.s.access_token)})}catch(e){}
  auth.s=null;auth.me=null;store.set('sess',null);$('#upill').hidden=true;const i=TABS.findIndex(t=>t[0]==='admin');if(i>=0)TABS.splice(i,1);if(state.tab==='admin')state.tab='today';gateMode('in');if(!silent){renderTabs();showGate('You have signed out.')}}
 let adminCache=null;
+function planCell(u){if(u.role==='founder')return 'Founder';const on=u.premium_until&&Date.parse(u.premium_until)>Date.now();
+ return (on?'Premium until '+new Date(u.premium_until).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'}):'Free')+` <button class="blk" data-prem="${esc(u.id)}" data-v="${on?0:1}">${on?'Remove':'Give Premium'}</button>`}
 async function adminView(v){v.innerHTML='<div class="empty">Loading users…</div>';
- try{const [o,users,logs]=await Promise.all([rpc('admin_overview'),sbFetch('/rest/v1/profiles?select=id,username,email,role,blocked,created_at,last_seen,last_platform,last_device,last_city&order=last_seen.desc.nullslast&limit=500'),sbFetch('/rest/v1/logins?select=username,kind,platform,device,browser,city,region,country,at&order=at.desc&limit=200')]);
+ try{const [o,users,logs]=await Promise.all([rpc('admin_overview'),sbFetch('/rest/v1/profiles?select=id,username,email,role,blocked,premium_until,created_at,last_seen,last_platform,last_device,last_city&order=last_seen.desc.nullslast&limit=500'),sbFetch('/rest/v1/logins?select=username,kind,platform,device,browser,city,region,country,at&order=at.desc&limit=200')]);
   adminCache={o,users,logs};
   const d=x=>x?new Date(x).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
   const k=(val,l)=>`<div class="kpi"><div class="v">${esc(String(val??0))}</div><div class="l">${l}</div></div>`;
   const kindL={signup:'Created account',login:'Signed in',open:'Opened app'};
-  v.innerHTML=`<div class="adm"><div class="kpis">${k(o.total_users,'Total users')}${k(o.active_today,'Active today')}${k(o.active_7d,'Active last 7 days')}${k(o.app_users,'Have used the app (APK)')}${k(o.web_users,'Have used the website')}${k(o.signups_7d,'New sign-ups, 7 days')}${k(o.opens_today,'Visits today')}${k(o.blocked,'Blocked')}</div>
-  <h3>Users (${users.length})</h3><div class="tw"><table><thead><tr><th>Username</th><th>Email</th><th>Last seen</th><th>Using</th><th>Device</th><th>City</th><th>Joined</th><th></th></tr></thead><tbody>
-  ${users.map(u=>`<tr><td><b>${esc(u.username)}</b>${u.role==='founder'?' (founder)':''}</td><td>${esc(u.email||'–')}</td><td>${d(u.last_seen)}</td><td>${u.last_platform==='app'?'App':u.last_platform==='web'?'Website':'–'}</td><td>${esc(u.last_device||'–')}</td><td>${esc(u.last_city||'–')}</td><td>${d(u.created_at)}</td><td>${u.role==='founder'?'':`<button class="blk ${u.blocked?'on':''}" data-blk="${esc(u.id)}" data-v="${u.blocked?0:1}">${u.blocked?'Unblock':'Block'}</button>`}</td></tr>`).join('')}</tbody></table></div>
+  v.innerHTML=`<div class="adm"><div class="kpis">${k(o.total_users,'Total users')}${k(o.active_today,'Active today')}${k(o.active_7d,'Active last 7 days')}${k(o.app_users,'Have used the app (APK)')}${k(o.web_users,'Have used the website')}${k(o.signups_7d,'New sign-ups, 7 days')}${k(o.opens_today,'Visits today')}${k(o.premium_users,'Premium users')}${k(o.blocked,'Blocked')}</div>
+  <h3>Users (${users.length})</h3><div class="tw"><table><thead><tr><th>Username</th><th>Email</th><th>Plan</th><th>Last seen</th><th>Using</th><th>Device</th><th>City</th><th>Joined</th><th></th></tr></thead><tbody>
+  ${users.map(u=>`<tr><td><b>${esc(u.username)}</b>${u.role==='founder'?' (founder)':''}</td><td>${esc(u.email||'–')}</td><td>${planCell(u)}</td><td>${d(u.last_seen)}</td><td>${u.last_platform==='app'?'App':u.last_platform==='web'?'Website':'–'}</td><td>${esc(u.last_device||'–')}</td><td>${esc(u.last_city||'–')}</td><td>${d(u.created_at)}</td><td>${u.role==='founder'?'':`<button class="blk ${u.blocked?'on':''}" data-blk="${esc(u.id)}" data-v="${u.blocked?0:1}">${u.blocked?'Unblock':'Block'}</button>`}</td></tr>`).join('')}</tbody></table></div>
   <h3>Recent activity (last ${logs.length})</h3><div class="tw"><table><thead><tr><th>When</th><th>Username</th><th>What</th><th>Using</th><th>Device</th><th>Browser</th><th>Location</th></tr></thead><tbody>
   ${logs.map(l=>`<tr><td>${d(l.at)}</td><td>${esc(l.username)}</td><td>${kindL[l.kind]||esc(l.kind)}</td><td>${l.platform==='app'?'App':'Website'}</td><td>${esc(l.device||'–')}</td><td>${esc(l.browser||'–')}</td><td>${esc([l.city,l.region,l.country].filter(Boolean).join(', ')||'–')}</td></tr>`).join('')}</tbody></table></div>
   <p class="note">Times are in your device's time zone. Location is approximate and comes from the internet connection. Passwords are stored scrambled by Supabase and are never visible here. Users reset a forgotten password themselves with a code sent to their email.</p></div>`}
  catch(e){v.innerHTML=`<div class="empty">Could not load the admin data: ${esc(e.message)}</div>`}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-blk]');if(!b)return;b.disabled=true;try{await rpc('admin_set_blocked',{p_user:b.dataset.blk,p_blocked:b.dataset.v==='1'});adminView($('#view'))}catch(err){b.disabled=false;b.textContent=err.message}});
+document.addEventListener('click',async e=>{const pb=e.target.closest('[data-prem]');if(pb){pb.disabled=true;try{await rpc('admin_set_premium',{p_user:pb.dataset.prem,p_until:pb.dataset.v==='1'?SEASON_END:null});adminView($('#view'))}catch(err){pb.disabled=false;pb.textContent=err.message}return}const b=e.target.closest('[data-blk]');if(!b)return;b.disabled=true;try{await rpc('admin_set_blocked',{p_user:b.dataset.blk,p_blocked:b.dataset.v==='1'});adminView($('#view'))}catch(err){b.disabled=false;b.textContent=err.message}});
 async function authStart(){
  if(!AUTH_ON){startApp();return}
  $('#gIn').onclick=()=>gateMode('in');$('#gUp').onclick=()=>gateMode('up');$('#gForgot').onclick=()=>{gateMode('reset1');$('#gEmail').focus()};$('#gBack').onclick=()=>gateMode('in');$('#gForm').onsubmit=submitGate;$('#outBtn').onclick=()=>signOut(false);
