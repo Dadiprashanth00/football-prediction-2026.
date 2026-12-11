@@ -195,6 +195,37 @@ nav.bot{display:none}
  table{font-size:13px}
  th,td{padding:7px 5px}
 }
+
+/* ---- accounts ---- */
+#gate{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 0%,#0f3126,#05150f 70%);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#gate.on{display:flex}
+.gbox{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.gbox h2{margin:0 0 4px;font:800 28px/1.05 "Barlow Condensed",Barlow,sans-serif}
+.gbox p{margin:0 0 14px;color:var(--mute);font-size:14.5px}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.gtabs button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-weight:600}
+.gtabs button.on{background:var(--acc);color:#1b1500;border-color:var(--acc)}
+.gbox label{display:block;font-size:13.5px;color:var(--mute);margin:10px 0 4px}
+.gbox input[type=text],.gbox input[type=password]{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.gbox .chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--mute);margin-top:12px}
+.gbox .chk input{width:20px;height:20px;flex:none;margin-top:1px}
+.gbox .go{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:var(--acc);color:#1b1500;font:700 16px Barlow,sans-serif;cursor:pointer}
+.gbox .go:disabled{opacity:.6}
+.gmsg{min-height:20px;margin-top:10px;font-size:14px;color:var(--loss)}
+.gmsg.ok{color:var(--win)}
+.upill{display:flex;align-items:center;gap:6px}
+.upill b{font-size:13px;color:var(--mute);font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.adm .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.adm .kpi .v{font:800 30px/1 "Barlow Condensed",Barlow,sans-serif}
+.adm .kpi .l{color:var(--mute);font-size:13px;margin-top:4px}
+.adm h3{font:700 18px Barlow,sans-serif;margin:18px 0 8px}
+.adm .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.adm table{width:100%;border-collapse:collapse;font-size:14px}
+.adm th,.adm td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.adm th{color:var(--mute);font-weight:600;background:var(--bg2)}
+.adm .blk{min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);cursor:pointer}
+.adm .blk.on{border-color:var(--loss);color:var(--loss)}
 </style>
 </head>
 <body>
@@ -206,6 +237,7 @@ nav.bot{display:none}
   </div>
   <span class="pill season">2026/27</span>
   <span class="pill demo" id="srcPill">Demo data</span>
+  <span class="upill" id="upill" hidden><b id="uname"></b><button class="ib" id="outBtn" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/></svg></button></span>
   <button class="ib" id="refreshBtn" aria-label="Refresh data" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
   <button class="ib" id="setBtn" aria-label="Data source settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
@@ -234,6 +266,20 @@ nav.bot{display:none}
 </footer>
 
 <nav class="bot" id="bot"></nav>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="gbox">
+ <h2 id="gTitle">Football Prediction 2026</h2><p>Sign in to see today's predictions, safest bets and accas.</p>
+ <div class="gtabs"><button type="button" id="gIn" class="on">Sign in</button><button type="button" id="gUp">Create account</button></div>
+ <form id="gForm" autocomplete="on">
+  <label for="gUser">Username</label><input type="text" id="gUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
+  <label for="gPass">Password</label><input type="password" id="gPass" autocomplete="current-password" minlength="8" required>
+  <div id="gUpOnly" hidden><label for="gPass2">Confirm password</label><input type="password" id="gPass2" autocomplete="new-password" minlength="8">
+   <div class="chk"><input type="checkbox" id="gAgree"><label for="gAgree" style="margin:0">I am 18 or older. I agree that this app records my username, sign-in times, device type and approximate city, to run the service and count users.</label></div></div>
+  <button class="go" id="gGo" type="submit">Sign in</button>
+  <div class="gmsg" id="gMsg" role="status"></div>
+ </form>
+ <p style="margin:14px 0 0;font-size:12.5px">Usernames: 3–20 lowercase letters, numbers or _. Passwords: at least 8 characters. Forgot your password? Ask the app owner to reset it.</p>
+</div></div>
+
 <div class="ov" id="ov"></div>
 <section class="sheet" id="sheet" aria-modal="true" role="dialog"></section>
 
@@ -584,7 +630,7 @@ const ICONS={safe:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>
 function renderTabs(){const live=state.matches.filter(m=>inComp(m)&&m.status==='LIVE').length;const td=state.matches.filter(m=>inComp(m)&&ymd(m.utc)===today()).length;
  const c={today:td,live};$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${k==='live'?'lvt':''} ${state.tab===k?'on':''}" data-t="${k}" role="tab" aria-selected="${state.tab===k}">${l}${c[k]?`<span class="c">${c[k]}</span>`:''}</button>`).join('');
  $('#bot').innerHTML=TABS.map(([k,l])=>`<button class="${state.tab===k?'on':''}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS[k]}</svg>${k==='safe'?'Safest':l}${k==='live'&&live?` (${live})`:''}</button>`).join('');
- $('#filters').style.display=['table','acc','acca','safe'].includes(state.tab)?'none':'flex'}
+ $('#filters').style.display=['table','acc','acca','safe','admin'].includes(state.tab)?'none':'flex'}
 function renderHero(){
  const ms=state.matches.filter(inComp);const td=ms.filter(m=>ymd(m.utc)===today());const lv=ms.filter(m=>m.status==='LIVE');const c=state.comp;
  const [a1,n1]=hitRate('1x2',c),[a2]=hitRate('ou25',c),[a3]=hitRate('btts',c),[a4,n4]=hitRate('hc',c);
@@ -618,6 +664,7 @@ function renderView(){
  else if(t==='acc')v.innerHTML=accuracy();
  else if(t==='acca')v.innerHTML=accas();
  else if(t==='safe')v.innerHTML=safeView();
+ else if(t==='admin'){if(auth.me&&auth.me.role==='founder')adminView(v);else v.innerHTML='<div class="empty">Founder only.</div>'}
  liveMini()}
 function latest(){const r=state.matches.filter(m=>inComp(m)&&m.status==='FT'&&ymd(m.utc)<today()).slice(-6).reverse();if(!r.length)return'';
  return `<div class="grp" style="margin-top:28px">Latest results</div>`+r.map(card).join('')}
@@ -784,8 +831,87 @@ $('#setBtn').onclick=()=>{$('#src').value=state.cfg.src;$('#key').value=state.cf
 $('#dlgX').onclick=()=>$('#dlg').classList.remove('on');
 $('#dlgOk').onclick=()=>{const src=$('#src').value,key=$('#key').value.trim();if((src==='fd'||src==='af')&&!key){$('#dlgMsg').textContent='Paste an API key for this provider first.';return}
  state.cfg={src,key,proxy:$('#proxy').value.trim()};store.set('cfg2',state.cfg);state.force=true;$('#dlg').classList.remove('on');load()};
-state.mkt=store.get('mkt','1x2');state.accN=store.get('accN',10);state.accMode=store.get('accMode','win');state.accComp='ALL';$('#mkt').value=state.mkt;state.tab=store.get('tab','today');
-load();
+
+/* ================= accounts & login record (Supabase) ================= */
+// Fill in from Supabase: Project Settings -> API. Both values are public by design; the database rules protect the data.
+const SB_URL='', SB_KEY='';
+const AUTH_ON=!!(SB_URL&&SB_KEY);
+const EMAIL_DOMAIN='users.footballprediction2026.app';
+const auth={s:store.get('sess',null),me:null};
+const sbH=tok=>({apikey:SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB_KEY)});
+async function sbFetch(path,opt={},retry=true){
+ const r=await fetch(SB_URL+path,{...opt,headers:{...sbH(auth.s&&auth.s.access_token),...(opt.headers||{})}});
+ if(r.status===401&&retry&&auth.s&&auth.s.refresh_token&&await sbRefresh())return sbFetch(path,opt,false);
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));return j}
+function sbSave(j){auth.s={access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};store.set('sess',auth.s)}
+async function sbRefresh(){try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:sbH(),body:JSON.stringify({refresh_token:auth.s.refresh_token})});if(!r.ok)throw 0;sbSave(await r.json());return true}catch(e){auth.s=null;store.set('sess',null);return false}}
+const rpc=(fn,args)=>sbFetch('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})});
+function platformInfo(){const ua=navigator.userAgent;
+ const app=/FP2026App/.test(ua)||location.host==='appassets.androidplatform.net'||/; wv\)/.test(ua);
+ const os=/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iPhone/iPad':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'Other';
+ const mob=/Mobi|Android|iPhone/.test(ua);
+ const br=app?'App':/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Other';
+ return{platform:app?'app':'web',device:os+' '+(mob?'phone':'computer'),browser:br}}
+async function geo(){const ck=store.get('geo',null);if(ck&&Date.now()-ck.t<6*3600e3)return ck.g;
+ const tryF=async(u,f)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),3500);try{const r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)return null;return f(await r.json())}catch(e){return null}};
+ const g=await tryF('https://ipapi.co/json/',j=>j.city?{city:j.city,region:j.region,country:j.country_name}:null)||await tryF('https://get.geojs.io/v1/ip/geo.json',j=>j.city?{city:j.city,region:j.region,country:j.country}:null)||{city:null,region:null,country:null};
+ store.set('geo',{t:Date.now(),g});return g}
+async function logEvent(kind){const p=platformInfo(),g=await geo();
+ const r=await rpc('log_event',{p_kind:kind,p_platform:p.platform,p_device:p.device,p_browser:p.browser,p_city:g.city,p_region:g.region,p_country:g.country});
+ if(kind==='open')store.set('lastOpen',Date.now());return r}
+async function loadMe(){const j=await sbFetch('/auth/v1/user');const pr=await sbFetch('/rest/v1/profiles?select=id,username,role,blocked&id=eq.'+encodeURIComponent(j.id));auth.me=pr&&pr[0]||null;return auth.me}
+function gateMode(up){state.gUp=up;$('#gIn').classList.toggle('on',!up);$('#gUp').classList.toggle('on',up);$('#gUpOnly').hidden=!up;$('#gGo').textContent=up?'Create account':'Sign in';$('#gPass').autocomplete=up?'new-password':'current-password';$('#gMsg').textContent=''}
+function showGate(msg){$('#gate').classList.add('on');$('#gMsg').className='gmsg';$('#gMsg').textContent=msg||'';setTimeout(()=>$('#gUser').focus(),50)}
+async function afterAuth(kind){
+ const me=await loadMe();if(!me)throw new Error('Your profile was not found. Try again in a moment.');
+ if(me.blocked){await signOut(true);throw new Error('This account has been blocked by the app owner.')}
+ if(kind){const r=await logEvent(kind);if(r==='blocked'){await signOut(true);throw new Error('This account has been blocked by the app owner.')}}
+ $('#gate').classList.remove('on');$('#upill').hidden=false;$('#uname').textContent=me.username;
+ if(me.role==='founder'&&!TABS.some(t=>t[0]==='admin')){TABS.push(['admin','Admin']);ICONS.admin='<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16c.8-1.6 2.3-2.5 4-2.5s3.2.9 4 2.5"/>'}}
+async function signOut(silent){try{if(auth.s)await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:sbH(auth.s.access_token)})}catch(e){}
+ auth.s=null;auth.me=null;store.set('sess',null);$('#upill').hidden=true;const i=TABS.findIndex(t=>t[0]==='admin');if(i>=0)TABS.splice(i,1);if(state.tab==='admin')state.tab='today';if(!silent){renderTabs();showGate('You have signed out.')}}
+async function submitGate(e){e.preventDefault();const up=!!state.gUp,u=$('#gUser').value.trim().toLowerCase(),pw=$('#gPass').value,msg=$('#gMsg');msg.className='gmsg';
+ if(!/^[a-z0-9_]{3,20}$/.test(u)){msg.textContent='Username must be 3–20 lowercase letters, numbers or _.';return}
+ if(pw.length<8){msg.textContent='Password must be at least 8 characters.';return}
+ if(up&&pw!==$('#gPass2').value){msg.textContent='The two passwords do not match.';return}
+ if(up&&!$('#gAgree').checked){msg.textContent='Please tick the box to agree before creating an account.';return}
+ const go=$('#gGo');go.disabled=true;msg.textContent=up?'Creating your account…':'Signing in…';msg.className='gmsg ok';
+ try{const email=u+'@'+EMAIL_DOMAIN;
+  const r=await fetch(SB_URL+(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:sbH(),body:JSON.stringify(up?{email,password:pw,data:{username:u}}:{email,password:pw})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=(j.msg||j.error_description||j.message||'').toLowerCase();throw new Error(m.includes('already')?'That username is taken. Pick another one.':m.includes('invalid login')?'Wrong username or password.':(j.msg||j.error_description||j.message||'Could not reach the login server.'))}
+  if(!j.access_token)throw new Error('Account created, but sign-in is not switched on yet. Ask the app owner.');
+  sbSave(j);await afterAuth(up?'signup':'login');$('#gPass').value='';$('#gPass2').value='';
+  if(!state.loaded)startApp();else renderAll()}
+ catch(err){msg.className='gmsg';msg.textContent=err.message}finally{go.disabled=false}}
+let adminCache=null;
+async function adminView(v){v.innerHTML='<div class="empty">Loading users…</div>';
+ try{const [o,users,logs]=await Promise.all([rpc('admin_overview'),sbFetch('/rest/v1/profiles?select=id,username,role,blocked,created_at,last_seen,last_platform,last_device,last_city&order=last_seen.desc.nullslast&limit=500'),sbFetch('/rest/v1/logins?select=username,kind,platform,device,browser,city,region,country,at&order=at.desc&limit=200')]);
+  adminCache={o,users,logs};
+  const d=x=>x?new Date(x).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
+  const k=(val,l)=>`<div class="kpi"><div class="v">${esc(String(val??0))}</div><div class="l">${l}</div></div>`;
+  const kindL={signup:'Created account',login:'Signed in',open:'Opened app'};
+  v.innerHTML=`<div class="adm"><div class="kpis">${k(o.total_users,'Total users')}${k(o.active_today,'Active today')}${k(o.active_7d,'Active last 7 days')}${k(o.app_users,'Have used the app (APK)')}${k(o.web_users,'Have used the website')}${k(o.signups_7d,'New sign-ups, 7 days')}${k(o.opens_today,'Visits today')}${k(o.blocked,'Blocked')}</div>
+  <h3>Users (${users.length})</h3><div class="tw"><table><thead><tr><th>Username</th><th>Last seen</th><th>Using</th><th>Device</th><th>City</th><th>Joined</th><th></th></tr></thead><tbody>
+  ${users.map(u=>`<tr><td><b>${esc(u.username)}</b>${u.role==='founder'?' (founder)':''}</td><td>${d(u.last_seen)}</td><td>${u.last_platform==='app'?'App':u.last_platform==='web'?'Website':'–'}</td><td>${esc(u.last_device||'–')}</td><td>${esc(u.last_city||'–')}</td><td>${d(u.created_at)}</td><td>${u.role==='founder'?'':`<button class="blk ${u.blocked?'on':''}" data-blk="${esc(u.id)}" data-v="${u.blocked?0:1}">${u.blocked?'Unblock':'Block'}</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Recent activity (last ${logs.length})</h3><div class="tw"><table><thead><tr><th>When</th><th>Username</th><th>What</th><th>Using</th><th>Device</th><th>Browser</th><th>Location</th></tr></thead><tbody>
+  ${logs.map(l=>`<tr><td>${d(l.at)}</td><td>${esc(l.username)}</td><td>${kindL[l.kind]||esc(l.kind)}</td><td>${l.platform==='app'?'App':'Website'}</td><td>${esc(l.device||'–')}</td><td>${esc(l.browser||'–')}</td><td>${esc([l.city,l.region,l.country].filter(Boolean).join(', ')||'–')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Times are in your device's time zone. Location is approximate and comes from the internet connection. Passwords are stored scrambled by Supabase and are never visible here.</p></div>`}
+ catch(e){v.innerHTML=`<div class="empty">Could not load the admin data: ${esc(e.message)}</div>`}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-blk]');if(!b)return;b.disabled=true;try{await rpc('admin_set_blocked',{p_user:b.dataset.blk,p_blocked:b.dataset.v==='1'});adminView($('#view'))}catch(err){b.disabled=false;b.textContent=err.message}});
+async function authStart(){
+ if(!AUTH_ON){startApp();return}
+ $('#gIn').onclick=()=>gateMode(false);$('#gUp').onclick=()=>gateMode(true);$('#gForm').onsubmit=submitGate;$('#outBtn').onclick=()=>signOut(false);
+ if(auth.s){try{if(auth.s.exp<Date.now()+60e3&&!(await sbRefresh()))throw new Error('expired');
+   const open=Date.now()-store.get('lastOpen',0)>30*60e3;await afterAuth(open?'open':null);startApp();return}
+  catch(err){if(/blocked/.test(err.message)){showGate(err.message);return}
+   if(auth.s&&/Failed to fetch|NetworkError|Load failed/i.test(err.message)){startApp();return} // offline: let a signed-in user keep using the app
+   auth.s=null;store.set('sess',null)}}
+ gateMode(false);showGate()}
+function startApp(){if(state.loaded)return;state.loaded=true;load()}
+state.mkt=store.get('mkt','1x2');state.accN=store.get('accN',10);state.accMode=store.get('accMode','win');state.accComp='ALL';$('#mkt').value=state.mkt;state.tab=store.get('tab','today');if(state.tab==='admin')state.tab='today';
+authStart();
 setInterval(async()=>{if(state.cfg.src==='demo'||state.fellBack){const live=state.matches.some(m=>m.status==='LIVE')||state.matches.some(m=>m.status==='NS'&&Date.parse(m.utc)<Date.now());if(live&&!$('#sheet').classList.contains('on')){state.matches=genDemo();state.H=buildHist(state.matches);state.P=new Map();computeAcc();renderAll()}}
  else if(state.matches.some(m=>m.status==='LIVE'||(m.status==='NS'&&Date.parse(m.utc)<Date.now()+6e4&&Date.now()-Date.parse(m.utc)<3*3600e3))){if(state.cfg.src==='auto'){if(state.open||document.hidden)return;if(await refreshLive()){renderTabs();renderHero();renderView()}}else{state.force=true;load()}}},30000);
 }

@@ -55,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);          // localStorage for settings / cache
+        s.setUserAgentString(s.getUserAgentString() + " FP2026App"); // lets the app tell APK users from website users
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
